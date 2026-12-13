@@ -12,7 +12,7 @@ from modules import MODULES, NAV_ORDER, REPORT_ROLES, can_edit, can_view
 app = Flask(__name__)
 app.secret_key = "hms-mini-project-secret-key"
 
-ROLES = ["admin", "doctor", "receptionist"]
+ROLES = ["admin", "doctor", ]
 
 
 def current_user():

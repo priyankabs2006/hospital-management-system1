@@ -107,7 +107,6 @@ def seed(conn):
     users = [
         ("admin", "admin123", "Dr. Priyanka BS", "admin"),
         ("doctor", "doctor123", "Dr. Ananya Rao", "doctor"),
-        ("reception", "reception123", "Riya Sharma", "receptionist"),
     ]
     for u, p, n, r in users:
         conn.execute(
