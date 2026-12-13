@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<section class="banner">
+  <div>
+    <h2>Welcome back, Priyanka BS</h2>
+  </div>
+  <svg class="banner-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+    <rect x="30" y="35" width="160" height="80" rx="6" fill="#ffffff" opacity="0.95"/>
+    <rect x="85" y="10" width="50" height="40" rx="4" fill="#ffffff"/>
+    <rect x="104" y="16" width="12" height="28" fill="#e53e3e"/>
+    <rect x="96" y="24" width="28" height="12" fill="#e53e3e"/>
+    <rect x="45" y="55" width="22" height="18" fill="#bcd6f6"/>
+    <rect x="80" y="55" width="22" height="18" fill="#bcd6f6"/>
+    <rect x="118" y="55" width="22" height="18" fill="#bcd6f6"/>
+    <rect x="153" y="55" width="22" height="18" fill="#bcd6f6"/>
+    <rect x="97" y="85" width="26" height="30" rx="3" fill="#2b6cb0"/>
+  </svg>
+</section>
+
+<section class="stats">
+  <div class="stat s-blue"><span class="stat-icon">🧑</span><div><small>Total Patients</small><strong>{{ stats.patients }}</strong></div></div>
+  <div class="stat s-green"><span class="stat-icon">🩺</span><div><small>Total Doctors</small><strong>{{ stats.doctors }}</strong></div></div>
+  <div class="stat s-orange"><span class="stat-icon">📅</span><div><small>Today's Appointments</small><strong>{{ stats.appointments }}</strong></div></div>
+  <div class="stat s-pink"><span class="stat-icon">💰</span><div><small>Revenue (Paid)</small><strong>₹ {{ '{:,.0f}'.format(stats.revenue) }}</strong></div></div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h3>Patient Trend</h3>
+    <div class="chart-box"><canvas id="trendChart"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Bed Availability</h3>
+    <div class="chart-box small"><canvas id="bedChart"></canvas></div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h3>Upcoming Appointments</h3>
+    {% if upcoming %}
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th></tr></thead>
+      <tbody>
+      {% for a in upcoming %}
+      <tr><td>{{ a.patient }}</td><td>{{ a.doctor }}</td><td>{{ a.date }}</td><td>{{ a.time }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="muted">No upcoming appointments.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Recent Activities</h3>
+    <ul class="activity">
+      {% for a in activities %}
+      <li><span class="dot"></span><div><p>{{ a.text }}</p><small>{{ a.time }}</small></div></li>
+      {% else %}
+      <li class="muted">No recent activity.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Quick Actions</h3>
+  <div class="quick">
+    {% for label, key, icon in quick %}
+    <a href="{{ url_for('module_new', key=key) }}"><span>{{ icon }}</span>{{ label }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script>
+const D = {{ chart_data|tojson }};
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: D.trendLabels,
+    datasets: [{
+      label: 'New Patients',
+      data: D.trendValues,
+      borderColor: '#2b6cb0',
+      backgroundColor: 'rgba(43,108,176,0.15)',
+      fill: true,
+      tension: 0.35,
+      pointRadius: 4,
+      pointBackgroundColor: '#2b6cb0'
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+  }
+});
+new Chart(document.getElementById('bedChart'), {
+  type: 'doughnut',
+  data: {
+    labels: D.bedLabels,
+    datasets: [{ data: D.bedValues, backgroundColor: ['#38a169', '#2b6cb0', '#ed8936'], borderWidth: 2 }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: { legend: { position: 'bottom' } }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ mod.singular }} Form{% endblock %}
+{% block heading %}{{ 'Edit' if row_id else 'Add' }} {{ mod.singular }}{% endblock %}
+{% block content %}
+<div class="card form-card">
+  {% for e in errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+  <form method="post">
+    <div class="form-grid">
+      {% for f in mod.fields %}
+      {% set val = values.get(f.name) %}
+      <div class="field {{ 'full' if f.type == 'textarea' }}">
+        <label>{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}</label>
+        {% if f.type == 'select' %}
+          <select name="{{ f.name }}">
+            <option value="">Select</option>
+            {% for o in f.options %}<option value="{{ o }}" {{ 'selected' if val == o }}>{{ o }}</option>{% endfor %}
+          </select>
+        {% elif f.type == 'fk' %}
+          <select name="{{ f.name }}">
+            <option value="">{{ 'Select' if f.required else 'None' }}</option>
+            {% for o in options[f.name] %}<option value="{{ o.id }}" {{ 'selected' if val|string == o.id|string }}>{{ o.label }}</option>{% endfor %}
+          </select>
+        {% elif f.type == 'textarea' %}
+          <textarea name="{{ f.name }}" rows="3">{{ val if val is not none else '' }}</textarea>
+        {% elif f.type == 'number' %}
+          <input type="number" name="{{ f.name }}" value="{{ val if val is not none else '' }}" step="{{ f.step or 1 }}" {% if f.min is defined %}min="{{ f.min }}"{% endif %} {% if f.max is defined %}max="{{ f.max }}"{% endif %}>
+        {% else %}
+          <input type="{{ f.type }}" name="{{ f.name }}" value="{{ val if val is not none else '' }}">
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-light" href="{{ url_for('module_list', key=key) }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

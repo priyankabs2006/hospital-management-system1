@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block content %}
+<section class="stats">
+  <div class="stat s-blue"><span class="stat-icon">🧑</span><div><small>Patients</small><strong>{{ totals.patients }}</strong></div></div>
+  <div class="stat s-green"><span class="stat-icon">🩺</span><div><small>Doctors</small><strong>{{ totals.doctors }}</strong></div></div>
+  <div class="stat s-orange"><span class="stat-icon">📅</span><div><small>Appointments</small><strong>{{ totals.appointments }}</strong></div></div>
+  <div class="stat s-pink"><span class="stat-icon">🧪</span><div><small>Lab Tests</small><strong>{{ totals.labs }}</strong></div></div>
+</section>
+
+<section class="grid-3">
+  <div class="card"><h3>Revenue (₹)</h3><div class="chart-box small"><canvas id="billChart"></canvas></div></div>
+  <div class="card"><h3>Patients by Gender</h3><div class="chart-box small"><canvas id="genderChart"></canvas></div></div>
+  <div class="card"><h3>Appointments by Status</h3><div class="chart-box small"><canvas id="apptChart"></canvas></div></div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h3>Billing Summary</h3>
+    <table>
+      <tbody>
+        <tr><td>Total Billed</td><td class="right">₹ {{ '{:,.2f}'.format(totals.billed) }}</td></tr>
+        <tr><td>Paid</td><td class="right">₹ {{ '{:,.2f}'.format(totals.paid) }}</td></tr>
+        <tr><td>Pending</td><td class="right">₹ {{ '{:,.2f}'.format(totals.pending) }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Top Conditions</h3>
+    <table>
+      <thead><tr><th>Condition</th><th class="right">Patients</th></tr></thead>
+      <tbody>
+      {% for t in top %}<tr><td>{{ t.disease }}</td><td class="right">{{ t.c }}</td></tr>{% else %}<tr><td colspan="2" class="muted">No data.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<button class="btn btn-light no-print" type="button" onclick="window.print()">Print Report</button>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script>
+const D = {{ chart_data|tojson }};
+const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } };
+new Chart(document.getElementById('billChart'), {
+  type: 'bar',
+  data: { labels: D.billingLabels, datasets: [{ data: D.billingValues, backgroundColor: ['#38a169', '#ed8936'], borderRadius: 6 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('genderChart'), {
+  type: 'doughnut',
+  data: { labels: D.genderLabels, datasets: [{ data: D.genderValues, backgroundColor: ['#2b6cb0', '#d53f8c', '#718096'] }] },
+  options: opts
+});
+new Chart(document.getElementById('apptChart'), {
+  type: 'bar',
+  data: { labels: D.apptLabels, datasets: [{ data: D.apptValues, backgroundColor: ['#2b6cb0', '#38a169', '#e53e3e'], borderRadius: 6 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
+{% endblock %}
