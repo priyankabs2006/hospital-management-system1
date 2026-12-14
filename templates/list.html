@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ mod.title }}{% endblock %}
+{% block heading %}{{ mod.title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="toolbar">
+    <form method="get" class="search">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search {{ mod.title|lower }}">
+      <button class="btn btn-light" type="submit">Search</button>
+      {% if q %}<a class="btn btn-light" href="{{ url_for('module_list', key=key) }}">Clear</a>{% endif %}
+    </form>
+    {% if can_edit(user.role, key) %}
+    <a class="btn btn-primary" href="{{ url_for('module_new', key=key) }}">+ Add {{ mod.singular }}</a>
+    {% endif %}
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        {% for c in columns %}<th>{{ c.label }}</th>{% endfor %}
+        {% if can_edit(user.role, key) %}<th>Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        {% for c in columns %}
+        <td>
+          {% if c.type == 'fk' %}{{ row[c.name ~ '_label'] or '-' }}
+          {% elif c.name == 'status' %}<span class="badge b-{{ row[c.name]|lower|replace(' ', '-') }}">{{ row[c.name] }}</span>
+          {% elif c.money %}₹ {{ '{:,.2f}'.format(row[c.name] or 0) }}
+          {% elif row[c.name] is none or row[c.name] == '' %}-
+          {% else %}{{ row[c.name] }}{% endif %}
+        </td>
+        {% endfor %}
+        {% if can_edit(user.role, key) %}
+        <td class="actions">
+          <a class="btn btn-sm btn-light" href="{{ url_for('module_edit', key=key, row_id=row.id) }}">Edit</a>
+          {% if user.role == 'admin' %}
+          <form method="post" action="{{ url_for('module_delete', key=key, row_id=row.id) }}" onsubmit="return confirm('Delete this record?');">
+            <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+    {% else %}
+      <tr><td colspan="{{ columns|length + 1 }}" class="muted center-text">No records found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted count">{{ rows|length }} record(s)</p>
+</div>
+{% endblock %}

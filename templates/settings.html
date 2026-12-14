@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block heading %}Settings{% endblock %}
+{% block content %}
+<section class="grid-2">
+  <div class="card">
+    <h3>My Profile</h3>
+    <table>
+      <tbody>
+        <tr><td>Name</td><td>{{ user.full_name }}</td></tr>
+        <tr><td>Username</td><td>{{ user.username }}</td></tr>
+        <tr><td>Role</td><td>{{ user.role|capitalize }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Change Password</h3>
+    <form method="post" action="{{ url_for('change_password') }}">
+      <div class="field"><label>Current Password</label><input type="password" name="current_password" required></div>
+      <div class="field"><label>New Password</label><input type="password" name="new_password" required minlength="6"></div>
+      <div class="field"><label>Confirm New Password</label><input type="password" name="confirm_password" required minlength="6"></div>
+      <button class="btn btn-primary" type="submit">Update Password</button>
+    </form>
+  </div>
+</section>
+
+{% if user.role == 'admin' %}
+<section class="grid-2">
+  <div class="card">
+    <h3>System Users</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Username</th><th>Role</th><th></th></tr></thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.role|capitalize }}</td>
+        <td>
+          {% if u.id != user.id %}
+          <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user?');">
+            <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Add New User</h3>
+    <form method="post" action="{{ url_for('add_user') }}">
+      <div class="field"><label>Full Name</label><input type="text" name="full_name" required></div>
+      <div class="field"><label>Username</label><input type="text" name="username" required></div>
+      <div class="field"><label>Password</label><input type="password" name="password" required minlength="6"></div>
+      <div class="field"><label>Role</label>
+        <select name="role">{% for r in roles %}<option value="{{ r }}">{{ r|capitalize }}</option>{% endfor %}</select>
+      </div>
+      <button class="btn btn-primary" type="submit">Create User</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

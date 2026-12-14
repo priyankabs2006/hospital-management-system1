@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ label }} Portal | MediCare HMS</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+<div class="login-card">
+  <div class="login-left">
+    <span class="brand-icon big">✚</span>
+    <h2>MediCare Hospital</h2>
+    <p>{{ label }} Portal</p>
+  </div>
+  <div class="login-right">
+    <h3>{{ label }} {{ 'Login' if mode == 'login' else 'Registration' }}</h3>
+    <p class="muted">{{ 'Sign in to continue' if mode == 'login' else 'Create your account' }}</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if mode == 'login' %}
+    <form method="post" action="{{ url_for(role ~ '_login') }}" autocomplete="off" id="form-login" class="auth-form on">
+      <label>Username</label>
+      <input type="text" name="username" required>
+      <label>Password</label>
+      <input type="password" name="password" required>
+      <button class="btn btn-primary btn-block" type="submit">Login as {{ label }}</button>
+    </form>
+    <p class="auth-switch">New {{ label|lower }}? <a href="{{ url_for(role ~ '_register') }}">Register here</a></p>
+    {% else %}
+    <form method="post" action="{{ url_for(role ~ '_register') }}" autocomplete="off" id="form-register" class="auth-form on">
+      <label>Full Name</label>
+      <input type="text" name="full_name" value="{{ form.get('full_name', '') }}" required>
+      <label>Username</label>
+      <input type="text" name="username" value="{{ form.get('username', '') }}" required minlength="3">
+      {% if role == 'doctor' %}
+      <label>Specialization</label>
+      <select name="specialization" required>
+        <option value="">Select</option>
+        {% for sp in specializations %}
+        <option value="{{ sp }}" {{ 'selected' if form.get('specialization') == sp }}>{{ sp }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+      <label>Password</label>
+      <input type="password" name="password" required minlength="6">
+      <label>Confirm Password</label>
+      <input type="password" name="confirm_password" required minlength="6">
+      <button class="btn btn-primary btn-block" type="submit">Register as {{ label }}</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for(role ~ '_login') }}">Login here</a></p>
+    {% endif %}
+    <p class="auth-switch">
+      {% if role == 'admin' %}Are you a doctor? <a href="{{ url_for('doctor_login') }}">Doctor Login</a> | <a href="{{ url_for('doctor_register') }}">Doctor Register</a>
+      {% else %}Are you an admin? <a href="{{ url_for('admin_login') }}">Admin Login</a> | <a href="{{ url_for('admin_register') }}">Admin Register</a>{% endif %}
+    </p>
+  </div>
+</div>
+</body>
+</html>
